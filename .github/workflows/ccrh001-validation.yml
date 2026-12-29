@@ -1,0 +1,37 @@
+name: CCRH-001 validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run unit tests
+        working-directory: experiments/code
+        run: python -m unittest -v
+      - name: Generate reproducible pilot design
+        working-directory: experiments/code
+        run: python synthetic_world.py --entities 24 --agents 20 --world-seed 101 --encoding-seed 202 --output /tmp/ccrh001_design.json
+      - name: Validate generated design
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/ccrh001_design.json").read_text())
+          assert set(data["conditions"]) == {"A", "B", "C", "D"}
+          assert all(len(c["agents"]) == 20 for c in data["conditions"].values())
+          print("Validated 4 conditions and 80 agent configurations.")
+          PY
