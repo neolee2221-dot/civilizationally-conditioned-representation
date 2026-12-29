@@ -16,7 +16,7 @@ This creates a JSON design manifest with four conditions (A–D) and 20 agent co
 
 ## Train one exploratory relational agent
 
-The current baseline is a small DistMult-style embedding model. It learns entity and relation vectors from encoded relational triples:
+The current baseline is a small TransE-style embedding model. It learns entity and relation vectors from encoded relational triples:
 
 ```python
 from synthetic_world import build_factorial_design
