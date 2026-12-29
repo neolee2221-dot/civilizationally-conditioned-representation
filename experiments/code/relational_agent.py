@@ -19,6 +19,18 @@ def _sigmoid(x: float) -> float:
     return z / (1.0 + z)
 
 
+def _sample_negative_tail(
+    head: str, relation: str, entities: list[str],
+    positive_triples: set[tuple[str, str, str]], rng: random.Random
+) -> str | None:
+    """Choose a tail corruption that is not a known positive triple."""
+    candidates = [
+        candidate for candidate in entities
+        if (head, relation, candidate) not in positive_triples
+    ]
+    return rng.choice(candidates) if candidates else None
+
+
 class RelationalAgent:
     """Learn entity and relation vectors from encoded (head, relation, tail) triples."""
 
@@ -65,16 +77,18 @@ class RelationalAgent:
             if relation not in self.relation_vectors:
                 raise ValueError("triple contains an unknown relation")
 
+        positive_triples = set(triples)
         rng = random.Random(seed)
         losses: list[float] = []
         for _ in range(epochs):
             examples = [(h, rel, t, 1.0) for h, rel, t in triples]
-            for h, rel, t in triples:
+            for h, rel, _ in triples:
                 for _ in range(negatives_per_positive):
-                    replacement = rng.choice(self.entities)
-                    while replacement == t and len(self.entities) > 1:
-                        replacement = rng.choice(self.entities)
-                    examples.append((h, rel, replacement, 0.0))
+                    replacement = _sample_negative_tail(
+                        h, rel, self.entities, positive_triples, rng
+                    )
+                    if replacement is not None:
+                        examples.append((h, rel, replacement, 0.0))
             rng.shuffle(examples)
             total_loss = 0.0
             for h_key, rel_key, t_key, target in examples:
@@ -88,11 +102,10 @@ class RelationalAgent:
                 total_loss -= target * math.log(prediction + eps)
                 total_loss -= (1.0 - target) * math.log(1.0 - prediction + eps)
                 error = prediction - target
-                old_residual = residual
                 rate = self.learning_rate
                 # Exact gradient descent for BCE(sigmoid(-||h + r - t||^2)).
                 for i in range(self.dimension):
-                    step = 2.0 * rate * error * old_residual[i]
+                    step = 2.0 * rate * error * residual[i]
                     h[i] += step
                     rel[i] += step
                     t[i] -= step
