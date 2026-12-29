@@ -1,6 +1,9 @@
+import random
 import unittest
 
-from relational_agent import RelationalAgent, train_from_agent_config
+from relational_agent import (
+    RelationalAgent, _sample_negative_tail, train_from_agent_config
+)
 from synthetic_world import build_factorial_design
 
 
@@ -33,6 +36,20 @@ class RelationalAgentTests(unittest.TestCase):
         agent = train_from_agent_config(config, dimension=8, epochs=3, seed=9)
         self.assertEqual(len(agent.entity_vectors), 8)
         self.assertEqual(len(agent.relation_vectors), 4)
+
+    def test_negative_sampler_never_returns_known_positive(self):
+        entities = ["a", "b", "c"]
+        positives = {("a", "r", "b"), ("a", "r", "c")}
+        sampled = _sample_negative_tail("a", "r", entities, positives, random.Random(3))
+        self.assertEqual(sampled, "a")
+        self.assertNotIn(("a", "r", sampled), positives)
+
+    def test_negative_sampler_returns_none_when_no_corruption_exists(self):
+        entities = ["a", "b"]
+        positives = {("a", "r", "a"), ("a", "r", "b")}
+        self.assertIsNone(
+            _sample_negative_tail("a", "r", entities, positives, random.Random(3))
+        )
 
     def test_invalid_parameters_rejected(self):
         with self.assertRaises(ValueError):
