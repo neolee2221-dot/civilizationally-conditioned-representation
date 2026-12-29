@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Python 3.11 or newer. The initial generator and unit tests use only the Python standard library.
+Python 3.11 or newer. The generator, exploratory relational baseline, and unit tests use only the Python standard library.
 
 ## Generate a deterministic factorial design
 
@@ -12,7 +12,22 @@ From this directory:
 python synthetic_world.py --entities 24 --agents 20 --world-seed 101 --encoding-seed 202 --output ccrh001_design.json
 ```
 
-This creates a JSON design manifest with four conditions (A–D) and 20 agent configurations per condition. It does **not** train neural agents or constitute experimental evidence.
+This creates a JSON design manifest with four conditions (A–D) and 20 agent configurations per condition.
+
+## Train one exploratory relational agent
+
+The current baseline is a small DistMult-style embedding model. It learns entity and relation vectors from encoded relational triples:
+
+```python
+from synthetic_world import build_factorial_design
+from relational_agent import train_from_agent_config
+
+design = build_factorial_design(n_entities=24, n_agents=2)
+config = design["conditions"]["A"]["agents"][0]
+agent = train_from_agent_config(config, dimension=16, epochs=100, seed=7)
+```
+
+The learned vectors are exploratory representations. This baseline does not yet establish a causal effect of epistemic encoding, and it is not a model of human cognition or civilization.
 
 ## Run unit tests
 
@@ -22,11 +37,12 @@ python -m unittest -v
 
 ## Reproducibility
 
-Record the Python version, command-line arguments, generated JSON manifest, and its SHA-256 checksum with every run. Do not overwrite prior manifests; archive each run under a unique identifier.
+Record the Python version, command-line arguments, generated JSON manifest, model dimension, epoch count, training seed, and SHA-256 checksum with every run. Do not overwrite prior manifests; archive each run under a unique identifier.
 
 ## Current limitations
 
-- Agents are configuration records, not trained models.
+- The relational agent is a minimal baseline with a simple negative-sampling objective.
 - The current synthetic worlds are generated from a simple random typed-graph process.
 - Encoding transformations are symbolic bijections; they are not validated measures of real-world cultural or civilizational differences.
-- No CKA, RSA, neural training, power analysis, or confirmatory statistical analysis is implemented yet.
+- CKA, RSA, calibrated similarity, power analysis, and confirmatory statistical analysis are not implemented yet.
+- The current implementation is exploratory and must not be presented as experimental confirmation of CCRH.
