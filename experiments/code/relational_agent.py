@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Small deterministic TransE-style relational agent for CCRH-001.
 
-This is an exploratory baseline, not a validated model of human cognition or
-civilizational knowledge. It uses only the Python standard library.
+Exploratory baseline only; not a validated model of human cognition or
+civilizational knowledge. Uses only the Python standard library.
 """
 from __future__ import annotations
 
@@ -28,6 +28,10 @@ class RelationalAgent:
             raise ValueError("dimension must be at least 2")
         if not entities or not relations:
             raise ValueError("entities and relations must be non-empty")
+        if len(set(entities)) != len(entities) or len(set(relations)) != len(relations):
+            raise ValueError("entity and relation identifiers must be unique")
+        if learning_rate <= 0:
+            raise ValueError("learning_rate must be positive")
         self.entities = list(entities)
         self.relations = list(relations)
         self.dimension = dimension
@@ -44,6 +48,7 @@ class RelationalAgent:
         }
 
     def score(self, head: str, relation: str, tail: str) -> float:
+        """Higher scores indicate more plausible triples under TransE."""
         h, r, t = (self.entity_vectors[head], self.relation_vectors[relation],
                   self.entity_vectors[tail])
         return -sum((h[i] + r[i] - t[i]) ** 2 for i in range(self.dimension))
@@ -54,46 +59,55 @@ class RelationalAgent:
             raise ValueError("training triples must be non-empty")
         if epochs < 1 or negatives_per_positive < 1:
             raise ValueError("epochs and negatives_per_positive must be positive")
+        for h, relation, t in triples:
+            if h not in self.entity_vectors or t not in self.entity_vectors:
+                raise ValueError("triple contains an unknown entity")
+            if relation not in self.relation_vectors:
+                raise ValueError("triple contains an unknown relation")
+
         rng = random.Random(seed)
         losses: list[float] = []
         for _ in range(epochs):
-            examples = [(h, r, t, 1.0) for h, r, t in triples]
-            for h, r, t in triples:
+            examples = [(h, rel, t, 1.0) for h, rel, t in triples]
+            for h, rel, t in triples:
                 for _ in range(negatives_per_positive):
                     replacement = rng.choice(self.entities)
                     while replacement == t and len(self.entities) > 1:
                         replacement = rng.choice(self.entities)
-                    examples.append((h, r, replacement, 0.0))
+                    examples.append((h, rel, replacement, 0.0))
             rng.shuffle(examples)
             total_loss = 0.0
-            for h_key, r_key, t_key, target in examples:
+            for h_key, rel_key, t_key, target in examples:
                 h = self.entity_vectors[h_key]
-                r = self.relation_vectors[r_key]
+                rel = self.relation_vectors[rel_key]
                 t = self.entity_vectors[t_key]
-                prediction = _sigmoid(sum(h[i] * r[i] * t[i]
-                                          for i in range(self.dimension)))
+                residual = [h[i] + rel[i] - t[i] for i in range(self.dimension)]
+                score = -sum(value * value for value in residual)
+                prediction = _sigmoid(score)
                 eps = 1e-12
                 total_loss -= target * math.log(prediction + eps)
                 total_loss -= (1.0 - target) * math.log(1.0 - prediction + eps)
                 error = prediction - target
-                old_h, old_r, old_t = h[:], r[:], t[:]
+                old_residual = residual
                 rate = self.learning_rate
+                # Exact gradient descent for BCE(sigmoid(-||h + r - t||^2)).
                 for i in range(self.dimension):
-                    h[i] -= rate * error * old_r[i] * old_t[i]
-                    r[i] -= rate * error * old_h[i] * old_t[i]
-                    t[i] -= rate * error * old_h[i] * old_r[i]
+                    step = 2.0 * rate * error * old_residual[i]
+                    h[i] += step
+                    rel[i] += step
+                    t[i] -= step
             losses.append(total_loss / len(examples))
         return losses
 
     def representations_in_latent_order(self, entity_map: dict[str, str]) -> list[list[float]]:
-        """Return vectors ordered by latent IDs (map: latent ID -> observed symbol)."""
-        return [self.entity_vectors[entity_map[latent]]
-                for latent in sorted(entity_map)]
+        """Return entity vectors ordered by latent IDs (latent ID -> observed symbol)."""
+        if set(entity_map.values()) != set(self.entity_vectors):
+            raise ValueError("entity_map must cover exactly the agent's entity symbols")
+        return [self.entity_vectors[entity_map[latent]] for latent in sorted(entity_map)]
 
 
 def train_from_agent_config(config: dict[str, Any], dimension: int = 16,
                             epochs: int = 100, seed: int = 1) -> RelationalAgent:
-    world = config["world"]
     encoding = config["encoding"]
     encoded_entities = list(encoding["entity_map"].values())
     encoded_relations = list(encoding["relation_map"].values())
