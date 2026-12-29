@@ -85,7 +85,7 @@ For the epistemic-encoding manipulation, create at least two bijective encodings
 
 Representational alignment on a held-out set of matched latent concepts, after applying only transformations justified by the known encoding map.
 
-Candidate primary metric: linear CKA or RSA, selected and implemented before confirmatory runs. The exact metric, layer, normalization, and aggregation must be fixed in the final preregistration.
+**Exploratory pilot metrics:** linear CKA and RSA (Spearman correlation of pairwise Euclidean distances) are implemented. The current A/B pilot reports both metrics under raw symbol ordering and known latent-identity mapping. These are exploratory diagnostics only. For confirmatory analysis, linear CKA is the provisional primary metric and RSA a secondary metric; the exact aggregation, normalization, observation set, and statistical model must be frozen in a versioned preregistration before confirmatory runs.
 
 ### Secondary outcomes
 
@@ -175,6 +175,6 @@ No result from this synthetic task alone establishes a general law about AI syst
 
 ## 12. Current status
 
-**Not yet implemented or executed.** This document is a proposed protocol. It contains no experimental results.
+**Partially implemented; no scientific results yet.** The generator, relational baseline, representation metrics, and a descriptive A/B pilot runner are implemented. CI tests are being used to validate software. No pilot output has been analyzed, no confirmatory runs have been conducted, and this document remains a proposed protocol rather than a completed preregistration.
 
 The next implementation milestone is a minimal synthetic-world generator, followed by unit tests that verify the bijective encodings preserve all latent relations and information.
