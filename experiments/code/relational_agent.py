@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small deterministic DistMult-style relational agent for CCRH-001.
+"""Small deterministic TransE-style relational agent for CCRH-001.
 
 This is an exploratory baseline, not a validated model of human cognition or
 civilizational knowledge. It uses only the Python standard library.
@@ -46,7 +46,7 @@ class RelationalAgent:
     def score(self, head: str, relation: str, tail: str) -> float:
         h, r, t = (self.entity_vectors[head], self.relation_vectors[relation],
                   self.entity_vectors[tail])
-        return sum(h[i] * r[i] * t[i] for i in range(self.dimension))
+        return -sum((h[i] + r[i] - t[i]) ** 2 for i in range(self.dimension))
 
     def train(self, triples: list[tuple[str, str, str]], epochs: int = 100,
               negatives_per_positive: int = 1, seed: int = 1) -> list[float]:
