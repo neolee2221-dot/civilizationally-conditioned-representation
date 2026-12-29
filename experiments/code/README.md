@@ -27,9 +27,9 @@ config = design["conditions"]["A"]["agents"][0]
 agent = train_from_agent_config(config, dimension=16, epochs=100, seed=7)
 ```
 
-The learned vectors are exploratory representations. This baseline does not yet establish a causal effect of epistemic encoding, and it is not a model of human cognition or civilization.
+The learned vectors are exploratory representations. `representation_metrics.py` provides dependency-free linear CKA and RSA (Spearman correlation of representational dissimilarity matrices). Both require rows to refer to the same observations in the same justified order. These metrics do not perform semantic matching. The baseline does not establish a causal effect of epistemic encoding, and it is not a model of human cognition or civilization.
 
-## Run unit tests
+## Representation metrics\n\n\`linear_cka(x, y)\` compares centered linear Gram matrices. \`rsa_spearman(x, y)\` compares rank order of pairwise Euclidean distances. Use only when observation correspondence is defensible; do not compare unrelated entity IDs across independently generated worlds as if they were matched concepts.\n\n## Run unit tests
 
 ```bash
 python -m unittest -v
