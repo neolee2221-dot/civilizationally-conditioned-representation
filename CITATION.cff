@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use or discuss this research project, please cite the repository and the specific manuscript version."
+title: "The Civilizationally Conditioned Representation Hypothesis"
+abstract: "A preliminary conceptual research project examining whether shared human civilizational and epistemic origins may contribute to representational convergence among artificial intelligence systems."
+authors:
+  - name: "MinerBTC"
+    affiliation: "Independent Researcher"
+version: 0.1.0
+date-released: 2026-12-29
+type: article
+license: CC-BY-4.0
+repository-code: "https://github.com/neolee2221-dot/civilizationally-conditioned-representation"
