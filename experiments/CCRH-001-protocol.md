@@ -1,0 +1,180 @@
+# CCRH-001 — Shared World, Different Epistemic Origins
+
+**Protocol version:** 0.1.0  
+**Status:** Proposed preregistration draft; not yet run  
+**Date:** 29 December 2026  
+**Repository:** https://github.com/neolee2221-dot/civilizationally-conditioned-representation
+
+## 1. Research question
+
+When agents learn from the same underlying environment, does changing the epistemic framing and representational conventions of the information they receive produce measurable differences in their learned representations?
+
+A secondary question is whether shared environmental structure or shared representational conventions better predict alignment under controlled conditions.
+
+This is a small synthetic proof-of-concept. It cannot, by itself, establish claims about all contemporary foundation models or human civilization.
+
+## 2. Hypotheses
+
+- **H1 — Epistemic framing effect:** with the latent environment held constant, agents trained through different but information-equivalent representational schemes will show lower representational alignment than agents trained through the same scheme, on at least some preregistered representation measures.
+- **H2 — World-structure effect:** agents exposed to the same latent relational structure will show greater alignment on invariant relational probes than agents exposed to independently generated structures, when the representation schemes are held constant.
+- **H3 — Interaction:** the effect of epistemic framing may depend on whether agents share the same underlying environment.
+- **H0 / null:** after controlling for architecture, training volume, random seed, and information content, changing the representational scheme produces no meaningful difference under the primary outcome.
+
+The hypotheses are not assumed to be true. Null and contrary results must be reported.
+
+## 3. Factorial design
+
+Use a 2 × 2 design:
+
+| Condition | Latent world | Epistemic encoding |
+|---|---|---|
+| A | Shared | Shared |
+| B | Shared | Different |
+| C | Independently generated | Shared |
+| D | Independently generated | Different |
+
+### Factor 1: latent world
+
+- **Shared:** agents receive observations generated from the same synthetic relational world.
+- **Independent:** agents receive observations generated from separate worlds sampled from the same declared generator and matched on basic size and difficulty statistics.
+
+The independent-world condition must not simply be a random relabeling of the shared world. The generator, seeds, and graph statistics must be recorded.
+
+### Factor 2: epistemic encoding
+
+- **Shared:** agents receive the same encoding conventions, vocabulary, ordering, and explanatory schema.
+- **Different:** agents receive distinct, bijectively mappable encodings of the same information.
+
+The encoding transformation must preserve information. It may alter labels, coordinate conventions, taxonomy, ordering, or symbolic vocabulary, but it must not silently remove facts or change task difficulty.
+
+A mapping between every encoding and the latent concepts must be retained for evaluation.
+
+## 4. Agents and training controls
+
+For the first implementation, use a small, transparent neural agent or relational representation learner rather than a large commercial language model.
+
+Hold constant across conditions:
+
+- architecture and parameter count;
+- optimizer and learning-rate schedule;
+- training steps and batch size;
+- number of observations and information content;
+- task definitions and reward/loss function;
+- preprocessing and stopping criteria.
+
+Use multiple independent random seeds per condition. A proposed pilot is 20 seeds per condition, subject to a power analysis and compute feasibility. Seeds are independent training runs, not independent civilizations or real-world samples.
+
+Record software versions, hardware, configurations, and exact dataset-generation seeds.
+
+## 5. Synthetic environment
+
+Create a finite world with entities and relations. A minimal first version may contain:
+
+- entities with hidden stable identifiers;
+- several relation types, such as spatial, causal, hierarchical, and temporal;
+- observable attributes;
+- a set of prediction and relational-reasoning tasks.
+
+Generate a latent relational graph and observations from a documented process. The world generator should allow exact reproduction from a seed.
+
+For the epistemic-encoding manipulation, create at least two bijective encodings. For example, change arbitrary symbols, category labels, coordinate orientation, or ordering while preserving the underlying relational facts. Avoid culturally loaded labels in the first pilot: the initial test is about representational conventions, not a validated measure of human civilization.
+
+## 6. Outcomes and metrics
+
+### Primary outcome
+
+Representational alignment on a held-out set of matched latent concepts, after applying only transformations justified by the known encoding map.
+
+Candidate primary metric: linear CKA or RSA, selected and implemented before confirmatory runs. The exact metric, layer, normalization, and aggregation must be fixed in the final preregistration.
+
+### Secondary outcomes
+
+- local neighborhood agreement;
+- relation-prediction consistency;
+- cross-agent linear probe transfer;
+- performance on held-out tasks;
+- robustness under relabeling and coordinate transformations.
+
+Report both raw and appropriately calibrated similarity results. Include local and global measures. Do not interpret representational similarity as proof of identical understanding.
+
+### Important distinction
+
+Measure two things separately:
+
+1. **Raw-coordinate similarity:** whether internal vectors align without remapping.
+2. **Semantically mapped similarity:** whether representations align after applying the known bijection between encoding schemes.
+
+If raw similarity decreases but mapped similarity remains high, the encoding changed coordinate conventions without necessarily changing the learned relational structure. This distinction is central to interpreting the experiment.
+
+## 7. Evaluation protocol
+
+- Use held-out entities and relation combinations not seen during training.
+- Evaluate all agents on a common latent probe set through the appropriate encoding map.
+- Keep evaluation examples and their labels inaccessible during training.
+- Include negative controls with shuffled concept mappings.
+- Include a positive control where two agents receive identical data and identical initialization, to test the measurement pipeline.
+- Include independent-initialization controls to avoid mistaking seed-specific similarity for a condition effect.
+
+## 8. Analysis plan
+
+Fit a factorial model with:
+
+- latent-world condition;
+- epistemic-encoding condition;
+- their interaction;
+- preregistered controls and random effects for seed/run structure.
+
+The exact statistical model must account for pairwise dependence: a model appearing in multiple pairs makes those pairwise observations non-independent.
+
+Report effect sizes, uncertainty intervals, all exclusions, and sensitivity to metric choice. Avoid treating each pairwise comparison as an independent sample.
+
+Before confirmatory runs:
+
+1. conduct a small pilot to verify that the environment and metrics work;
+2. estimate variance from pilot runs;
+3. define the smallest effect size of interest;
+4. perform a power or precision analysis;
+5. freeze the protocol and analysis code.
+
+Pilot data must be labeled exploratory and not reused as confirmatory evidence unless the protocol explicitly allows it.
+
+## 9. Interpretation rules
+
+| Result pattern | Cautious interpretation |
+|---|---|
+| Raw alignment lower in B than A, mapped alignment similar | Encoding changes coordinate-level representation; relational structure may be preserved |
+| Both raw and mapped alignment lower in B than A | Evidence consistent with an epistemic-encoding effect in this synthetic task |
+| A and B similar, but shared-world conditions exceed independent-world conditions | Environmental structure may dominate under this setup |
+| No robust differences | The manipulation may have no effect, may be too weak, or the chosen metrics may not detect it |
+| Results vary strongly by metric or seed | Evidence is inconclusive; improve measurement and power |
+
+No result from this synthetic task alone establishes a general law about AI systems or human civilization.
+
+## 10. Threats to validity
+
+- Encoding transformations may inadvertently change difficulty or information content.
+- CKA and RSA may be sensitive to representation dimension, sample size, and preprocessing.
+- Synthetic relational worlds may not capture the complexity of natural language or human scientific knowledge.
+- A symbolic encoding manipulation is not equivalent to a distinct civilization or culture.
+- Training objectives can encourage convergence even under different encodings.
+- Model architecture and optimizer may impose strong inductive biases.
+- The known mapping used in evaluation may favor the experimenter's chosen ontology.
+
+## 11. Reproducibility checklist
+
+- [ ] World generator and seed documented.
+- [ ] Encoding transformations and inverse maps published.
+- [ ] Model architecture and parameter count recorded.
+- [ ] Training configurations frozen.
+- [ ] Pilot and confirmatory runs separated.
+- [ ] Primary metric and layer preregistered.
+- [ ] Power/precision analysis completed.
+- [ ] Negative and positive controls included.
+- [ ] All seeds, failures, and exclusions reported.
+- [ ] Code and generated data released where possible.
+
+## 12. Current status
+
+**Not yet implemented or executed.** This document is a proposed protocol. It contains no experimental results.
+
+The next implementation milestone is a minimal synthetic-world generator, followed by unit tests that verify the bijective encodings preserve all latent relations and information.
