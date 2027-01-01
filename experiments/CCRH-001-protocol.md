@@ -1,7 +1,7 @@
 # CCRH-001 — Shared World, Different Epistemic Origins
 
-**Protocol version:** 0.1.0  
-**Status:** Proposed preregistration draft; not yet run  
+**Protocol version:** 0.2.0  
+**Status:** Exploratory A/B pilot executed; confirmatory protocol not preregistered  
 **Date:** 29 December 2026  
 **Repository:** https://github.com/neolee2221-dot/civilizationally-conditioned-representation
 
@@ -175,6 +175,19 @@ No result from this synthetic task alone establishes a general law about AI syst
 
 ## 12. Current status
 
-**Partially implemented; no scientific results yet.** The generator, relational baseline, representation metrics, and a descriptive A/B pilot runner are implemented. CI tests are being used to validate software. No pilot output has been analyzed, no confirmatory runs have been conducted, and this document remains a proposed protocol rather than a completed preregistration.
+**Software validation and one exploratory A/B pilot completed; no confirmatory evidence.**
 
-The next implementation milestone is a minimal synthetic-world generator, followed by unit tests that verify the bijective encodings preserve all latent relations and information.
+The following components are implemented:
+- deterministic synthetic relational-world generator and bijective encoding maps;
+- small TransE-style relational learning baseline;
+- linear CKA and RSA metrics;
+- A/B pilot runner with raw-symbol and latent-identity-mapped comparisons;
+- unit tests and GitHub Actions execution.
+
+The GitHub Actions run on commit `35bd7563ca3ca77d1ab0549c23a148aa6ad20421` completed successfully. It ran 21 unit tests, generated a design manifest with 4 conditions and 5 agents per condition, trained the A/B pilot, produced 20 descriptive pairwise comparisons (10 within A and 10 within B), and uploaded the manifest and CSV as the `ccrh001-ab-pilot` artifact. The artifact is retained by GitHub Actions for 30 days. Pairwise rows are dependent and must not be treated as independent inferential samples.
+
+The pilot uses 24 entities, 5 agents per condition, 16-dimensional embeddings, 100 epochs, world seed 101, encoding seed 202, and training seed 9000. The CSV contains exploratory diagnostics only. Numeric results have not yet been incorporated into this protocol or interpreted as evidence for or against H1.
+
+No confirmatory runs have been conducted. The proposed 20 seeds per condition remains tentative and is not a finalized sample-size decision. A power/precision analysis, smallest effect of interest, confirmatory observation set, metric aggregation, and statistical model must be fixed before confirmatory data collection.
+
+This document remains a protocol draft, not a completed preregistration. The symbolic encoding manipulation is not a validated proxy for civilizational difference.
