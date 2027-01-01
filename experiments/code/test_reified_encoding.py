@@ -2,7 +2,8 @@ import copy
 import unittest
 
 from reified_encoding import decode_reified, encode_reified, to_training_triples
-from synthetic_world import generate_world\nfrom reified_learner import train_reified_agent
+from reified_learner import train_reified_agent
+from synthetic_world import generate_world
 
 
 class ReifiedEncodingTests(unittest.TestCase):
@@ -47,9 +48,20 @@ class ReifiedEncodingTests(unittest.TestCase):
             node.startswith(("entity::", "relation_value::", "event::"))
             for node in graph["nodes"]
         ))
-        self.assertEqual(set(graph["relations"]), {"has_source", "has_relation", "has_target"})
+        self.assertEqual(
+            set(graph["relations"]), {"has_source", "has_relation", "has_target"}
+        )
 
-    def test_reified_graph_trains_with_type_constrained_roles(self):\n        encoded = encode_reified(generate_world(8, 19))\n        agent, counts = train_reified_agent(encoded, dimension=4, epochs=3, seed=23)\n        self.assertEqual(len(agent.entity_vectors), counts["nodes"])\n        self.assertEqual(set(agent.relation_vectors), {"has_source", "has_relation", "has_target"})\n        self.assertEqual(counts["edges"], 3 * counts["latent_facts"])\n\n    def test_missing_role_is_rejected(self):
+    def test_reified_graph_trains_with_type_constrained_roles(self):
+        encoded = encode_reified(generate_world(8, 19))
+        agent, counts = train_reified_agent(encoded, dimension=4, epochs=3, seed=23)
+        self.assertEqual(len(agent.entity_vectors), counts["nodes"])
+        self.assertEqual(
+            set(agent.relation_vectors), {"has_source", "has_relation", "has_target"}
+        )
+        self.assertEqual(counts["edges"], 3 * counts["latent_facts"])
+
+    def test_missing_role_is_rejected(self):
         encoded = encode_reified(generate_world(12, 101))
         encoded["assignments"].pop()
         with self.assertRaises(ValueError):
