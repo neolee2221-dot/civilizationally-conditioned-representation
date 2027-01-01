@@ -2,7 +2,7 @@ import random
 import unittest
 
 from relational_agent import (
-    RelationalAgent, _sample_negative_tail, train_from_agent_config
+    RelationalAgent, _sample_negative_tail, train_from_agent_config, train_from_graph
 )
 from synthetic_world import build_factorial_design
 
@@ -30,7 +30,7 @@ class RelationalAgentTests(unittest.TestCase):
         second.train(triples, epochs=4, seed=11)
         self.assertEqual(first.entity_vectors, second.entity_vectors)
 
-    def test_agent_trains_from_factorial_manifest(self):
+    def test_graph_initialization_is_independent_of_input_order(self):\n        triples = [("z", "r", "x"), ("x", "r", "y")]\n        first = train_from_graph(["z", "x", "y"], ["r"], triples, dimension=4, epochs=2, seed=17)\n        second = train_from_graph(["y", "z", "x"], ["r"], triples, dimension=4, epochs=2, seed=17)\n        self.assertEqual(first.entity_vectors, second.entity_vectors)\n\n    def test_agent_trains_from_factorial_manifest(self):
         design = build_factorial_design(8, 2, 77, 88)
         config = design["conditions"]["A"]["agents"][0]
         agent = train_from_agent_config(config, dimension=8, epochs=3, seed=9)
