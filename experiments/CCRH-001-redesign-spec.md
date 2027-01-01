@@ -1,6 +1,6 @@
 # CCRH-001 redesign specification: information-preserving representational schemes
 
-**Status:** Design specification; reversible reification codec implemented; learner integration and resource-matched evaluation pending  
+**Status:** Reversible reification codec and exploratory learner integration implemented; resource-matched evaluation and confirmatory design pending  
 **Date:** 1 January 2027
 
 ## 1. Purpose
@@ -126,3 +126,18 @@ The codec now exposes `to_training_triples(encoded)`. It maps entity values, rel
 This enables an explicit inventory of the representational expansion: for each latent fact, the reified graph currently creates one event node and three role edges, in addition to retaining entity and relation-value nodes. These counts make the resource difference visible; they do not establish equal computational cost or equal optimization exposure.
 
 A unit test checks the adapter's node namespaces, edge count, and reported resource totals. CI for the adapter change is pending at the time of this edit. Learner integration, held-out evaluation, and resource-matched sensitivity analysis remain unimplemented.
+
+
+## 12. Learner integration update (1 January 2027)
+
+The baseline learner now exposes `train_from_graph(nodes, relations, triples, ...)`, allowing either schema to be supplied explicitly. Node and relation identifiers are sorted before vector initialization, preventing the earlier insertion-order mechanism from silently assigning the same pseudorandom vector sequence to corresponding latent entities across differently encoded maps. Independent experimental runs still require independent seeds.
+
+A new `reified_learner.py` connects the reified adapter to the TransE-style learner. It uses role-constrained negative-tail candidates:
+- `has_source` and `has_target`: entity nodes only;
+- `has_relation`: relation-value nodes only.
+
+The adapter vocabulary was corrected to use the same role-predicate names that its generated triples actually contain. Tests now exercise a complete training smoke test on the reified graph and check that graph initialization is invariant to the order in which node IDs are supplied.
+
+**Verification:** GitHub Actions run [53083631022](https://github.com/neolee2221-dot/civilizationally-conditioned-representation/actions/runs/53083631022) completed successfully on commit `ecd1fb911827fa34347e68b5df031f86d4153ddc`. The test job ran 34 unit tests successfully, generated the design manifest, ran the historical exploratory A/B pilot, and uploaded its artifact. The separate validation run [53083630976](https://github.com/neolee2221-dot/civilizationally-conditioned-representation/actions/runs/53083630976) also completed successfully.
+
+This verifies software integration only. It does not establish fair comparison between schemas: the reified graph still expands each latent fact into three role edges and introduces event and relation-value nodes. Equal epochs are not equal compute or parameter exposure. No held-out comparative evaluation, resource matching, power analysis, or confirmatory run has been completed. The earlier A/B pilot remains invalidated.
