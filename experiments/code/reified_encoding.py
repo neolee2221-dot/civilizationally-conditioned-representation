@@ -102,7 +102,7 @@ def to_training_triples(encoded: dict[str, Any]) -> dict[str, Any]:
             triples.append((event_node, "has_target", value_node))
     return {
         "nodes": nodes,
-        "relations": list(ROLES),
+        "relations": ["has_source", "has_relation", "has_target"],
         "triples": triples,
         "resource_counts": {
             "latent_facts": len(decoded["edges"]),
