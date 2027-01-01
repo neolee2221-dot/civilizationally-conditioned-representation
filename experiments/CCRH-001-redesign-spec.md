@@ -1,6 +1,6 @@
 # CCRH-001 redesign specification: information-preserving representational schemes
 
-**Status:** Design specification; implementation and validation pending  
+**Status:** Design specification; reversible reification codec implemented; learner integration and resource-matched evaluation pending  
 **Date:** 1 January 2027
 
 ## 1. Purpose
@@ -108,3 +108,12 @@ Do not launch confirmatory experiments until:
 ## 9. Interpretation boundary
 
 Even a robust effect would establish only that this particular information-preserving representational organization affects this particular learner on this synthetic task. It would not establish that civilizations have distinct epistemologies, that culture causes foundation-model representational divergence, or that CCRH is generally true. Those claims require separate operational definitions and studies with culturally and linguistically grounded data.
+
+
+## 10. Implementation progress (1 January 2027)
+
+The repository now contains `experiments/code/reified_encoding.py`, with `encode_reified()` and `decode_reified()`. The codec preserves the entity and relation vocabularies and represents each fact as an event with explicit source, relation, and target roles. It rejects unknown events, unknown roles/values, duplicate event IDs, duplicate role assignments, and incomplete events.
+
+The test suite in `experiments/code/test_reified_encoding.py` covers exact world round-trip, event-order permutation, event-ID renaming, missing and duplicate roles, unknown events, and unknown fact values.
+
+This is only the data-transformation layer. It does not yet demonstrate that a learner can train comparably on both schemas. The resource-matching, common held-out probe, learner integration, and preregistration gates remain open. The new event-ID renaming invariance test was committed separately; its CI result must be checked before treating the change as validated.
