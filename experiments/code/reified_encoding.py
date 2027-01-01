@@ -70,3 +70,44 @@ def decode_reified(encoded: dict[str, Any]) -> dict[str, Any]:
         "relations": list(encoded["relations"]),
         "edges": facts,
     }
+
+def to_training_triples(encoded: dict[str, Any]) -> dict[str, Any]:
+    """Convert reified facts to a homogeneous role-edge graph.
+
+    Entity, relation-value, and event nodes use disjoint namespaces. The
+    returned relation vocabulary contains only structural roles. This is a
+    graph representation adapter, not a claim of resource equivalence with
+    the original triple-centric encoding.
+    """
+    # Validate the event-role structure before producing training data.
+    decoded = decode_reified(encoded)
+    nodes = (
+        [f"entity::{value}" for value in encoded["entities"]]
+        + [f"relation_value::{value}" for value in encoded["relations"]]
+        + [f"event::{value}" for value in encoded["events"]]
+    )
+    triples = []
+    for row in encoded["assignments"]:
+        event_node = f"event::{row['event']}"
+        value_node = (
+            f"relation_value::{row['value']}"
+            if row["role"] == "relation"
+            else f"entity::{row['value']}"
+        )
+        if row["role"] == "source":
+            triples.append((event_node, "has_source", value_node))
+        elif row["role"] == "relation":
+            triples.append((event_node, "has_relation", value_node))
+        elif row["role"] == "target":
+            triples.append((event_node, "has_target", value_node))
+    return {
+        "nodes": nodes,
+        "relations": list(ROLES),
+        "triples": triples,
+        "resource_counts": {
+            "latent_facts": len(decoded["edges"]),
+            "nodes": len(nodes),
+            "edges": len(triples),
+            "unique_symbols": len(set(nodes)) + len(ROLES),
+        },
+    }
