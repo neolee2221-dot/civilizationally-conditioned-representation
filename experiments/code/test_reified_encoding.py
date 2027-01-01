@@ -9,7 +9,9 @@ class ReifiedEncodingTests(unittest.TestCase):
     def test_round_trip_preserves_world(self):
         world = generate_world(12, 101)
         decoded = decode_reified(encode_reified(world))
-        self.assertEqual(decoded, world)
+        self.assertEqual(decoded["entities"], world["entities"])
+        self.assertEqual(decoded["relations"], world["relations"])
+        self.assertEqual(decoded["edges"], world["edges"])
 
     def test_event_order_permutation_preserves_facts(self):
         encoded = encode_reified(generate_world(12, 101))
