@@ -62,3 +62,10 @@ python -m unittest -v test_reified_encoding
 ```
 
 The codec and graph adapter are validated as data transformations only. They are not yet integrated into a matched learning experiment. The reified graph expands each latent fact into three role edges and an event node; this resource difference must be measured and addressed before interpreting any learner comparison.
+
+
+## Reified learner integration (prototype)
+
+`reified_learner.py` connects the event-centric adapter to the TransE baseline. It uses role-specific negative-tail candidate sets: source/target roles are corrupted only with entity nodes, while the relation role is corrupted only with relation-value nodes. The learner now accepts explicit graph schemas through `train_from_graph()`; observed node and relation IDs are sorted before initialization so dictionary insertion order cannot silently carry latent identity into vector assignment.
+
+This is an integration smoke test, not a fair comparison with triple-centric training. The reified schema has more nodes and three times as many role edges per latent fact. Equal epochs therefore do not imply equal compute, examples, parameter count, or information exposure. A resource-matched split protocol and common held-out probe evaluation are still required. Use independent initialization/training seeds across independent runs.
