@@ -117,3 +117,12 @@ The repository now contains `experiments/code/reified_encoding.py`, with `encode
 The test suite in `experiments/code/test_reified_encoding.py` covers exact world round-trip, event-order permutation, event-ID renaming, missing and duplicate roles, unknown events, and unknown fact values.
 
 This is only the data-transformation layer. It does not yet demonstrate that a learner can train comparably on both schemas. The resource-matching, common held-out probe, learner integration, and preregistration gates remain open. The new event-ID renaming invariance test was committed separately; its CI result must be checked before treating the change as validated.
+
+
+## 11. Reified graph adapter and resource accounting
+
+The codec now exposes `to_training_triples(encoded)`. It maps entity values, relation values, and fact/event identifiers into disjoint node namespaces, then represents each fact with three typed role edges (`source`, `relation`, `target`). The adapter returns counts for latent facts, graph nodes, graph edges, and unique symbols.
+
+This enables an explicit inventory of the representational expansion: for each latent fact, the reified graph currently creates one event node and three role edges, in addition to retaining entity and relation-value nodes. These counts make the resource difference visible; they do not establish equal computational cost or equal optimization exposure.
+
+A unit test checks the adapter's node namespaces, edge count, and reported resource totals. CI for the adapter change is pending at the time of this edit. Learner integration, held-out evaluation, and resource-matched sensitivity analysis remain unimplemented.
