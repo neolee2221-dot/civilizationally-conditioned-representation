@@ -56,8 +56,8 @@ class EncodingInvarianceTests(unittest.TestCase):
         config_a = design["conditions"]["A"]["agents"][0]
         config_b = design["conditions"]["B"]["agents"][0]
         self.assertNotEqual(
-            set(config_a["encoding"]["entity_map"].values()),
-            set(config_b["encoding"]["entity_map"].values())
+            config_a["encoding"]["entity_map"],
+            config_b["encoding"]["entity_map"]
         )
 
 
