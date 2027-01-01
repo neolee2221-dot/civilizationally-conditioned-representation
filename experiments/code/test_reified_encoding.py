@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from reified_encoding import decode_reified, encode_reified
+from reified_encoding import decode_reified, encode_reified, to_training_triples
 from synthetic_world import generate_world
 
 
@@ -34,6 +34,20 @@ class ReifiedEncodingTests(unittest.TestCase):
         for row in renamed["assignments"]:
             row["event"] = mapping[row["event"]]
         self.assertEqual(decode_reified(renamed), decode_reified(encoded))
+
+    def test_training_adapter_uses_disjoint_namespaces_and_reports_resources(self):
+        world = generate_world(12, 101)
+        encoded = encode_reified(world)
+        graph = to_training_triples(encoded)
+        self.assertEqual(len(graph["triples"]), 3 * len(world["edges"]))
+        self.assertEqual(graph["resource_counts"]["latent_facts"], len(world["edges"]))
+        self.assertEqual(graph["resource_counts"]["edges"], len(graph["triples"]))
+        self.assertEqual(len(graph["nodes"]), len(set(graph["nodes"])))
+        self.assertTrue(all(
+            node.startswith(("entity::", "relation_value::", "event::"))
+            for node in graph["nodes"]
+        ))
+        self.assertEqual(set(graph["relations"]), {"source", "relation", "target"})
 
     def test_missing_role_is_rejected(self):
         encoded = encode_reified(generate_world(12, 101))
