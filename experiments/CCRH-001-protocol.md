@@ -191,3 +191,8 @@ The pilot uses 24 entities, 5 agents per condition, 16-dimensional embeddings, 1
 No confirmatory runs have been conducted. The proposed 20 seeds per condition remains tentative and is not a finalized sample-size decision. A power/precision analysis, smallest effect of interest, confirmatory observation set, metric aggregation, and statistical model must be fixed before confirmatory data collection.
 
 This document remains a protocol draft, not a completed preregistration. The symbolic encoding manipulation is not a validated proxy for civilizational difference.
+
+
+## 13. Redesign gate (1 January 2027)
+
+The current arbitrary-symbol permutation is retained only as a measurement/negative control. A candidate information-preserving alternative, triple-centric versus reified-relation/event-centric encoding, is specified in `experiments/CCRH-001-redesign-spec.md`. This is a design proposal, not yet implemented or validated. It introduces potential graph-size and training-budget confounds; no confirmatory runs may begin until the round-trip, resource-matching, held-out-probe, and preregistration gates in that specification are satisfied.
