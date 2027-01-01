@@ -1,7 +1,7 @@
 # CCRH-001 — Shared World, Different Epistemic Origins
 
 **Protocol version:** 0.2.0  
-**Status:** Exploratory A/B pilot executed; confirmatory protocol not preregistered  
+**Status:** Exploratory A/B pilot analyzed; confirmatory protocol not preregistered  
 **Date:** 29 December 2026  
 **Repository:** https://github.com/neolee2221-dot/civilizationally-conditioned-representation
 
@@ -186,7 +186,7 @@ The following components are implemented:
 
 The GitHub Actions run on commit `35bd7563ca3ca77d1ab0549c23a148aa6ad20421` completed successfully. It ran 21 unit tests, generated a design manifest with 4 conditions and 5 agents per condition, trained the A/B pilot, produced 20 descriptive pairwise comparisons (10 within A and 10 within B), and uploaded the manifest and CSV as the `ccrh001-ab-pilot` artifact. The artifact is retained by GitHub Actions for 30 days. Pairwise rows are dependent and must not be treated as independent inferential samples.
 
-The pilot uses 24 entities, 5 agents per condition, 16-dimensional embeddings, 100 epochs, world seed 101, encoding seed 202, and training seed 9000. The CSV contains exploratory diagnostics only. Numeric results have not yet been incorporated into this protocol or interpreted as evidence for or against H1.
+The pilot uses 24 entities, 5 agents per condition, 16-dimensional embeddings, 100 epochs, world seed 101, encoding seed 202, and training seed 9000. The CSV contains exploratory diagnostics only. The observed means were: A raw CKA = 0.9811 and raw RSA = 0.9736; B raw CKA = 0.1244 and raw RSA = 0.0128. In B, mapped CKA and mapped RSA equal the corresponding A pairwise values to the reported precision. These results are documented and critically interpreted in `experiments/CCRH-001-pilot-analysis.md`. They are not evidence that epistemic framing changes learned relational structure.
 
 No confirmatory runs have been conducted. The proposed 20 seeds per condition remains tentative and is not a finalized sample-size decision. A power/precision analysis, smallest effect of interest, confirmatory observation set, metric aggregation, and statistical model must be fixed before confirmatory data collection.
 
