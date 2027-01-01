@@ -28,7 +28,11 @@ jobs:
         run: python synthetic_world.py --entities 24 --agents 5 --world-seed 101 --encoding-seed 202 --output ccrh001_design.json
       - name: Run exploratory A/B pilot
         working-directory: experiments/code
-        run: python experiment_runner.py --entities 24 --agents 5 --dimension 16 --epochs 100 --world-seed 101 --encoding-seed 202 --training-seed 9000 --output ccrh001_ab_pilot.csv
+        run: |
+          python experiment_runner.py --entities 24 --agents 5 --dimension 16 --epochs 100 --world-seed 101 --encoding-seed 202 --training-seed 9000 --output ccrh001_ab_pilot.csv
+          echo "--- BEGIN EXPLORATORY CSV ---"
+          cat ccrh001_ab_pilot.csv
+          echo "--- END EXPLORATORY CSV ---"
       - name: Upload reproducible pilot outputs
         uses: actions/upload-artifact@v4
         with:
