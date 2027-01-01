@@ -1,7 +1,7 @@
 # CCRH-001 — Shared World, Different Epistemic Origins
 
 **Protocol version:** 0.2.0  
-**Status:** Exploratory A/B pilot analyzed; confirmatory protocol not preregistered  
+**Status:** Initial A/B pilot invalidated for scientific interpretation by an initialization-order confound; redesign in progress; confirmatory protocol not preregistered  
 **Date:** 29 December 2026  
 **Repository:** https://github.com/neolee2221-dot/civilizationally-conditioned-representation
 
@@ -177,7 +177,7 @@ No result from this synthetic task alone establishes a general law about AI syst
 
 **Software validation and one exploratory A/B pilot completed; no confirmatory evidence.**
 
-The following components are implemented:
+The following components are implemented (but the original A/B pilot has a confirmed initialization-order confound):
 - deterministic synthetic relational-world generator and bijective encoding maps;
 - small TransE-style relational learning baseline;
 - linear CKA and RSA metrics;
@@ -186,7 +186,7 @@ The following components are implemented:
 
 The GitHub Actions run on commit `35bd7563ca3ca77d1ab0549c23a148aa6ad20421` completed successfully. It ran 21 unit tests, generated a design manifest with 4 conditions and 5 agents per condition, trained the A/B pilot, produced 20 descriptive pairwise comparisons (10 within A and 10 within B), and uploaded the manifest and CSV as the `ccrh001-ab-pilot` artifact. The artifact is retained by GitHub Actions for 30 days. Pairwise rows are dependent and must not be treated as independent inferential samples.
 
-The pilot uses 24 entities, 5 agents per condition, 16-dimensional embeddings, 100 epochs, world seed 101, encoding seed 202, and training seed 9000. The CSV contains exploratory diagnostics only. The observed means were: A raw CKA = 0.9811 and raw RSA = 0.9736; B raw CKA = 0.1244 and raw RSA = 0.0128. In B, mapped CKA and mapped RSA equal the corresponding A pairwise values to the reported precision. These results are documented and critically interpreted in `experiments/CCRH-001-pilot-analysis.md`. They are not evidence that epistemic framing changes learned relational structure.
+The pilot uses 24 entities, 5 agents per condition, 16-dimensional embeddings, 100 epochs, world seed 101, encoding seed 202, and training seed 9000. The CSV contains exploratory diagnostics only. The exploratory CSV reported A raw CKA = 0.9811 and raw RSA = 0.9736; B raw CKA = 0.1244 and raw RSA = 0.0128. These values are retained as historical diagnostics only. A subsequent code audit found that `train_from_agent_config()` initializes vectors in the insertion order of the latent-to-symbol map, while the A/B runner reuses corresponding initialization seeds. This leaks latent identity into initialization. Therefore mapped A/B similarity is expected by construction and cannot be interpreted as evidence that learning recovered shared structure. The raw values also mix symbol-sorting effects with representation differences. See `experiments/CCRH-001-implementation-audit-2027-01-01.md`. The original pilot is invalidated for scientific interpretation and must not be used as evidence for or against H1.
 
 No confirmatory runs have been conducted. The proposed 20 seeds per condition remains tentative and is not a finalized sample-size decision. A power/precision analysis, smallest effect of interest, confirmatory observation set, metric aggregation, and statistical model must be fixed before confirmatory data collection.
 
@@ -196,3 +196,4 @@ This document remains a protocol draft, not a completed preregistration. The sym
 ## 13. Redesign gate (1 January 2027)
 
 The current arbitrary-symbol permutation is retained only as a measurement/negative control. A candidate information-preserving alternative, triple-centric versus reified-relation/event-centric encoding, is specified in `experiments/CCRH-001-redesign-spec.md`. This is a design proposal, not yet implemented or validated. It introduces potential graph-size and training-budget confounds; no confirmatory runs may begin until the round-trip, resource-matching, held-out-probe, and preregistration gates in that specification are satisfied.
+\n\n## 14. Implementation audit update (1 January 2027)\n\nA code-level audit identified latent-identity leakage through initialization ordering in the original A/B pilot. The pilot is retained for transparency but invalidated as scientific evidence. The detailed finding and corrective requirements are recorded in `experiments/CCRH-001-implementation-audit-2027-01-01.md`. The redesign specification remains a proposal; no corrected substantive experiment or confirmatory run has yet been completed.\n
