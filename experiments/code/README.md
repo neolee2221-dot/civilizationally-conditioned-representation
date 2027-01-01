@@ -46,3 +46,19 @@ Record the Python version, command-line arguments, generated JSON manifest, mode
 - Encoding transformations are symbolic bijections; they are not validated measures of real-world cultural or civilizational differences.
 - CKA, RSA, calibrated similarity, power analysis, and confirmatory statistical analysis are not implemented yet.
 - The current implementation is exploratory and must not be presented as experimental confirmation of CCRH.
+
+
+## Reified event-centric representation (redesign prototype)
+
+`reified_encoding.py` implements a reversible data codec:
+- `encode_reified(world)` converts each fact into an event with source, relation, and target role assignments.
+- `decode_reified(encoded)` validates and reconstructs the original entities, relation vocabulary, and fact list.
+- `to_training_triples(encoded)` converts the reified representation into a homogeneous role-edge graph with disjoint namespaces for entity nodes, relation-value nodes, and event nodes. It also returns explicit resource counts.
+
+Run the codec tests with:
+
+```bash
+python -m unittest -v test_reified_encoding
+```
+
+The codec and graph adapter are validated as data transformations only. They are not yet integrated into a matched learning experiment. The reified graph expands each latent fact into three role edges and an event node; this resource difference must be measured and addressed before interpreting any learner comparison.
