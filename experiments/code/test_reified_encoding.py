@@ -21,6 +21,18 @@ class ReifiedEncodingTests(unittest.TestCase):
             [tuple(x.values()) for x in original["edges"]]
         )
 
+    def test_event_identifier_renaming_preserves_world(self):
+        encoded = encode_reified(generate_world(12, 101))
+        mapping = {
+            event: f"opaque_{index:06d}"
+            for index, event in enumerate(reversed(encoded["events"]))
+        }
+        renamed = copy.deepcopy(encoded)
+        renamed["events"] = [mapping[event] for event in encoded["events"]]
+        for row in renamed["assignments"]:
+            row["event"] = mapping[row["event"]]
+        self.assertEqual(decode_reified(renamed), decode_reified(encoded))
+
     def test_missing_role_is_rejected(self):
         encoded = encode_reified(generate_world(12, 101))
         encoded["assignments"].pop()
