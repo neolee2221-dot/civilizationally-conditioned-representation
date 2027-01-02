@@ -30,7 +30,7 @@ The term *civilizational* refers here to historically accumulated and socially t
 
 - `paper/` — English and Russian working manuscripts.
 - `theory/` — hypothesis, conceptual model, and predictions.
-- `experiments/` — proposed methodology and research protocol.
+- `experiments/` — proposed methodology and research protocols, including CCRH-001 (representational organization) and CCRH-002 (alternative observation and epistemic conditions).
 - `references.bib` — selected bibliography.
 - `social/` — public communication drafts, to be prepared after manuscript review.
 
@@ -53,6 +53,11 @@ These factors may interact. The empirical task is to estimate their contribution
 4. Design controlled experiments and preregister confirmatory analyses.
 5. Run reproducible experiments and report null or negative results.
 6. Revise the manuscript before any formal preprint submission.
+
+## Experimental tracks
+
+- **CCRH-001:** controlled study of information-preserving representational organization. Its initial A/B pilot is invalidated by an initialization-order confound; software integration has passed tests, but resource-matched comparative and confirmatory evaluation remain outstanding. See `experiments/CCRH-001-protocol.md`.
+- **CCRH-002:** design-stage study of agents learning from a shared dynamic environment through different observation channels. It is not a simulation of actual extraterrestrial intelligence. No simulator or empirical results exist yet. See `experiments/CCRH-002-protocol.md`.
 
 ## Contributions and authorship
 
