@@ -98,7 +98,7 @@ def run_diagnostics(train_seeds: list[int], test_seeds: list[int],
         # Account for one frame per episode; graph metadata is included in S.
         s_bytes = _json_bytes(s_channel)
         p_bytes = _json_bytes(p_channel)
-        s_scalars = sum(4 * len(x["position_q8"]) for f in s_channel for x in f["entities"])
+        s_scalars = sum(4 * (len(x["position_q8"]) + len(x["velocity_q8"])) for f in s_channel for x in f["entities"])
         p_scalars = sum(len(f["density"]) + len(f["velocity_x_moment"])
                         + len(f["velocity_y_moment"]) for f in p_channel)
 
