@@ -3,7 +3,7 @@
 **Document type:** Experimental concept and protocol specification  
 **Version:** 0.1.0  
 **Date:** 2 January 2027  
-**Status:** Design stage; no implementation or empirical results  
+**Status:** Stage 0 prototype implemented; revised channel diagnostic pending CI; no learner or representation-comparison results  
 **Repository:** https://github.com/neolee2221-dot/civilizationally-conditioned-representation
 
 ## 1. Purpose and scope
@@ -203,9 +203,8 @@ CCRH-002 asks a different question: how different observation channels and evide
 
 ## 14. Current status
 
-The first deterministic simulator and observation-channel prototype are implemented. An exploratory channel diagnostic was run on five training episodes and three held-out episodes. The persistence baseline found low forecast errors for both channels, with P descriptively lower than S, especially at the one-step horizon. This is not evidence of information equivalence: P directly exposes the current common target field, while S reconstructs an approximation from quantized records. The task is also highly predictable by persistence. See `experiments/CCRH-002-channel-diagnostics-2027-01-02.md` and the archived CI artifact.
+The deterministic latent simulator, common evaluator target generator, and both observation channels are implemented under `experiments/code/`. The first diagnostic (five training episodes; three held-out episodes) is retained as an exploratory record, but its P-channel exposed the evaluator's target field directly and was therefore not a fair channel comparison. Its numerical results must not be used to claim information equivalence or channel superiority.
 
-No experimental learner has yet been trained, and there are no representation-comparison results.
+A corrective implementation now makes P a nonlinear, rotated sensor channel on a 4×4 grid, distinct from the evaluator's 6×6 target. Its transparent baseline reconstructs the target through a lossy nearest-sensor decoder. The revised unit tests and CI diagnostic are pending verification. The original diagnostic report remains an audit trail, not current evidence.
 
-
-No CCRH-002 simulator, agents, datasets, or empirical results have yet been implemented. This document is a design specification only. The next deliverable is a fully specified Stage 0 environment and observation-channel model, followed by tests for determinism, information preservation/sufficiency, and leakage resistance.
+No experimental learner has been trained. No learned representations have been compared. Stage 0 remains incomplete until the revised diagnostic, channel-sufficiency analysis, leakage checks, and remaining protocol decisions are reviewed.
