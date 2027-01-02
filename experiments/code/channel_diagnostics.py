@@ -1,29 +1,29 @@
 """Episode-held-out channel diagnostics for CCRH-002.
 
-Uses transparent persistence and training-mean baselines. This is a channel
-sufficiency diagnostic, not a learned-agent comparison.
+Uses transparent reconstruction baselines. This is a channel sufficiency
+diagnostic, not a learned-agent comparison.
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import json
-import math
-import sys
 from pathlib import Path
 from typing import Any
 
-from common_targets import common_target_at, generate_common_targets
+from common_targets import generate_common_targets
 from latent_environment import generate_environment
 from observation_channels import (
     VELOCITY_CLIP,
     generate_perceptual_channel,
     generate_structured_channel,
+    reconstruct_perceptual_target,
 )
 
 
 def _structured_current_target(frame: dict[str, Any], grid_size: int = 6,
                                rho: float = 0.12) -> list[float]:
+    from common_targets import common_target_at
     positions = [[q / 255.0 for q in row["position_q8"]]
                  for row in frame["entities"]]
     velocities = [[(q / 255.0) * (2.0 * VELOCITY_CLIP) - VELOCITY_CLIP
@@ -32,14 +32,8 @@ def _structured_current_target(frame: dict[str, Any], grid_size: int = 6,
     return common_target_at(positions, velocities, grid_size, rho)
 
 
-def _perceptual_current_target(frame: dict[str, Any]) -> list[float]:
-    return (list(frame["density"]) + list(frame["velocity_x_moment"])
-            + list(frame["velocity_y_moment"]))
-
-
 def _mse(actual: list[list[float]], predicted: list[list[float]]) -> float:
-    total = 0.0
-    count = 0
+    total = count = 0
     for arow, prow in zip(actual, predicted):
         for a, p in zip(arow, prow):
             total += (a - p) ** 2
@@ -48,8 +42,7 @@ def _mse(actual: list[list[float]], predicted: list[list[float]]) -> float:
 
 
 def _mae(actual: list[list[float]], predicted: list[list[float]]) -> float:
-    total = 0.0
-    count = 0
+    total = count = 0
     for arow, prow in zip(actual, predicted):
         for a, p in zip(arow, prow):
             total += abs(a - p)
@@ -81,7 +74,6 @@ def run_diagnostics(train_seeds: list[int], test_seeds: list[int],
     for seed in train_seeds:
         env = generate_environment(seed, n_entities=n_entities, steps=steps)
         train_targets.extend(generate_common_targets(env)[warmup:-max(horizons)])
-
     train_mean = [
         sum(row[j] for row in train_targets) / len(train_targets)
         for j in range(len(train_targets[0]))
@@ -94,36 +86,30 @@ def run_diagnostics(train_seeds: list[int], test_seeds: list[int],
         targets = generate_common_targets(env)
         s_channel = generate_structured_channel(env, id_seed=seed + 1_000_000)
         p_channel = generate_perceptual_channel(env)
-
-        # Account for one frame per episode; graph metadata is included in S.
-        s_bytes = _json_bytes(s_channel)
-        p_bytes = _json_bytes(p_channel)
-        s_scalars = sum(4 * (len(x["position_q8"]) + len(x["velocity_q8"])) for f in s_channel for x in f["entities"])
-        p_scalars = sum(len(f["density"]) + len(f["velocity_x_moment"])
-                        + len(f["velocity_y_moment"]) for f in p_channel)
-
+        s_bytes, p_bytes = _json_bytes(s_channel), _json_bytes(p_channel)
+        s_scalars = sum(
+            4 * (len(x["position_q8"]) + len(x["velocity_q8"]))
+            for f in s_channel for x in f["entities"]
+        )
+        p_scalars = sum(
+            len(f["density_response"]) + len(f["flow_a_response"])
+            + len(f["flow_b_response"]) for f in p_channel
+        )
         for horizon in horizons:
-            actual: list[list[float]] = []
-            s_pred: list[list[float]] = []
-            p_pred: list[list[float]] = []
-            mean_pred: list[list[float]] = []
+            actual, s_pred, p_pred, mean_pred = [], [], [], []
             for t in range(warmup, steps + 1 - horizon):
                 actual.append(targets[t + horizon])
                 s_pred.append(_structured_current_target(s_channel[t]))
-                p_pred.append(_perceptual_current_target(p_channel[t]))
+                p_pred.append(reconstruct_perceptual_target(p_channel[t]))
                 mean_pred.append(train_mean)
-
             variance = _variance(actual)
             mean_mse = _mse(actual, mean_pred)
             for channel, predicted in (("S", s_pred), ("P", p_pred)):
                 mse = _mse(actual, predicted)
                 rows.append({
-                    "episode_seed": seed,
-                    "channel": channel,
-                    "horizon_steps": horizon,
-                    "n_forecasts": len(actual),
-                    "mse": mse,
-                    "mae": _mae(actual, predicted),
+                    "episode_seed": seed, "channel": channel,
+                    "horizon_steps": horizon, "n_forecasts": len(actual),
+                    "mse": mse, "mae": _mae(actual, predicted),
                     "target_variance": variance,
                     "normalized_mse": mse / variance if variance > 0 else None,
                     "skill_vs_train_mean": 1.0 - mse / mean_mse if mean_mse > 0 else None,
@@ -131,28 +117,23 @@ def run_diagnostics(train_seeds: list[int], test_seeds: list[int],
                     "scalar_values_per_episode": s_scalars if channel == "S" else p_scalars,
                 })
         episode_records.append({
-            "seed": seed,
-            "structured_serialized_bytes": s_bytes,
+            "seed": seed, "structured_serialized_bytes": s_bytes,
             "perceptual_serialized_bytes": p_bytes,
             "structured_scalar_values": s_scalars,
             "perceptual_scalar_values": p_scalars,
         })
-
     return {
-        "schema_version": "0.1.0",
-        "diagnostic_type": "episode-held-out persistence baseline",
-        "train_seeds": train_seeds,
-        "test_seeds": test_seeds,
-        "steps": steps,
-        "warmup": warmup,
-        "horizons": list(horizons),
-        "n_entities": n_entities,
-        "rows": rows,
+        "schema_version": "0.2.0",
+        "diagnostic_type": "episode-held-out reconstruction persistence baseline",
+        "train_seeds": train_seeds, "test_seeds": test_seeds,
+        "steps": steps, "warmup": warmup, "horizons": list(horizons),
+        "n_entities": n_entities, "rows": rows,
         "episode_accounting": episode_records,
         "interpretation_warning": (
-            "S and P expose different information. P directly exposes the "
-            "current common spatial target; S reconstructs an approximation "
-            "from quantized entity records. These diagnostics do not establish "
+            "The P channel now exposes nonlinear local sensor responses on a "
+            "staggered 4x4 grid, not the evaluator's 6x6 target. The P baseline "
+            "uses a declared lossy nearest-sensor reconstruction. S and P remain "
+            "different information regimes; this diagnostic does not establish "
             "information equivalence or compare learned representations."
         ),
     }
@@ -186,8 +167,7 @@ def main() -> int:
     print(json.dumps({
         "train_episodes": len(result["train_seeds"]),
         "test_episodes": len(result["test_seeds"]),
-        "rows": len(result["rows"]),
-        "output_dir": args.output_dir,
+        "rows": len(result["rows"]), "output_dir": args.output_dir,
         "warning": result["interpretation_warning"],
     }, indent=2))
     return 0
