@@ -4,7 +4,7 @@
 
 **Author:** MinerBTC (working pseudonym)  
 **Affiliation:** Independent Researcher  
-**Status:** Preliminary conceptual research project — not peer reviewed  
+**Status:** Preliminary conceptual research project with exploratory computational diagnostics — not peer reviewed  
 **Version:** 0.1.0  
 **Date:** 2026-12-29
 
@@ -24,7 +24,7 @@ CCRH is proposed as a **complementary, testable framework**, not as a refutation
 
 ## Research status and caution
 
-This repository currently contains a preliminary conceptual formulation. It does **not** report completed experiments, establish causal effects, or claim that the hypothesis has been empirically validated.
+This repository contains a preliminary conceptual formulation and exploratory software diagnostics. It does **not** report a completed confirmatory experiment, establish causal effects, or claim that the hypothesis has been empirically validated.
 
 The term *civilizational* refers here to historically accumulated and socially transmitted knowledge systems and practices. It does not imply that all human cultures, languages, or communities share identical worldviews.
 
@@ -33,7 +33,7 @@ The term *civilizational* refers here to historically accumulated and socially t
 - `paper/` — English and Russian working manuscripts.
 - `theory/` — hypothesis, conceptual model, and predictions.
 - `experiments/` — proposed methodology and research protocols, including CCRH-001 (representational organization) and CCRH-002 (alternative observation and epistemic conditions).
-- `translations/` — automatically generated Russian and Uzbek (Latin) documentation mirrors.
+- `translations/` — machine-translation workflow and Russian/Uzbek (Latin) mirrors; mirrors are published only after successful generation and commit.
 - `references.bib` — selected bibliography.
 - `social/` — public communication drafts, to be prepared after manuscript review.
 
@@ -60,7 +60,7 @@ These factors may interact. The empirical task is to estimate their contribution
 ## Experimental tracks
 
 - **CCRH-001:** controlled study of information-preserving representational organization. Its initial A/B pilot is invalidated by an initialization-order confound; software integration has passed tests, but resource-matched comparative and confirmatory evaluation remain outstanding. See `experiments/CCRH-001-protocol.md`.
-- **CCRH-002:** design-stage study of agents learning from a shared dynamic environment through different observation channels. The protocol and a candidate mathematical environment/channel specification are documented in `experiments/CCRH-002-protocol.md` and `experiments/CCRH-002-environment-model.md`. A first deterministic simulator and two observation-channel prototypes are implemented under `experiments/code/`. An exploratory persistence-baseline diagnostic has run on five training and three held-out episodes; it found the task highly predictable and confirmed unresolved channel information asymmetry. No experimental learner or representation comparison has been run. See `experiments/CCRH-002-channel-diagnostics-2027-01-02.md`. It is not a simulation of actual extraterrestrial intelligence.
+- **CCRH-002:** exploratory study of agents learning from a shared dynamic environment through different observation channels. The deterministic simulator, common evaluator target, structured channel, and nonlinear sensor calibration channel are implemented under `experiments/code/`. CI currently passes 56 unit tests, including a test that removes stable record-order identity leakage. Short- and extended-horizon persistence diagnostics have been recorded in `experiments/CCRH-002-channel-calibration-2027-01-02.md` and `experiments/CCRH-002-long-horizon-diagnostic-2027-01-02.md`. Persistence error rises at longer horizons, but no learned agent or representation comparison has been run. A proposed global interaction-gain intervention task is specified in `experiments/CCRH-002-intervention-task.md` and remains unimplemented. Stage 0 is therefore incomplete; no empirical claim for or against CCRH follows. This is not a simulation of actual extraterrestrial intelligence.
 
 ## Contributions and authorship
 
@@ -68,7 +68,7 @@ MinerBTC is the working author name supplied for this project. It may be replace
 
 ## License
 
-The manuscript and documentation are intended to be shared under **Creative Commons Attribution 4.0 International (CC BY 4.0)**. Any code added later should receive a separate, explicitly stated software license.
+The manuscript and documentation are shared under **Creative Commons Attribution 4.0 International (CC BY 4.0)** (`LICENSE`). Software code is separately licensed under the **MIT License** (`LICENSE-CODE`).
 
 ## Citation
 
