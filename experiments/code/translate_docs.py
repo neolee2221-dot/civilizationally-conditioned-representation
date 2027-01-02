@@ -21,7 +21,7 @@ def protect(text: str) -> tuple[str, list[str]]:
     def save(match):
         protected.append(match.group(0))
         return PLACEHOLDER.format(len(protected) - 1)
-    pattern = re.compile(rf"{INLINE_CODE_RE.pattern}|{URL_RE.pattern}|{HTML_TAG_RE.pattern}|{LINK_DEST_RE.pattern}")
+    pattern = re.compile(rf"{INLINE_CODE_RE.pattern}|{MATH_RE.pattern}|{URL_RE.pattern}|{HTML_TAG_RE.pattern}|{LINK_DEST_RE.pattern}")
     return pattern.sub(save, text), protected
 
 def restore(text: str, protected: list[str]) -> str:
@@ -88,7 +88,7 @@ class ModelTranslator:
         result = []
         for chunk in chunks:
             encoded = self.tokenizer(chunk, return_tensors="pt", truncation=True, max_length=512)
-            args = {"max_new_tokens": 512, "num_beams": 4, "early_stopping": True}
+            args = {"max_new_tokens": 512, "num_beams": 2, "early_stopping": True}
             if self.forced_bos_token_id is not None: args["forced_bos_token_id"] = self.forced_bos_token_id
             with self.torch.no_grad(): generated = self.model.generate(**encoded, **args)
             result.append(self.tokenizer.batch_decode(generated, skip_special_tokens=True)[0])
