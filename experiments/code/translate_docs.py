@@ -43,7 +43,16 @@ def translate_line(line: str, translator: Callable[[str], str]) -> str:
     if not line.strip() or TABLE_SEPARATOR_RE.match(line) or REFERENCE_DEF_RE.match(line): return line
     if "|" in line and line.strip().startswith("|"):
         cells = line.split("|")
-        return "|".join(translate_segment(c, translator) if c.strip() else c for c in cells)
+        translated = []
+        for cell in cells:
+            if not cell.strip():
+                translated.append(cell)
+                continue
+            leading = cell[:len(cell) - len(cell.lstrip())]
+            trailing = cell[len(cell.rstrip()):]
+            core = cell.strip()
+            translated.append(leading + translate_segment(core, translator) + trailing)
+        return "|".join(translated)
     prefix, body = split_prefix(line)
     return prefix + translate_segment(body, translator) if body.strip() else line
 
