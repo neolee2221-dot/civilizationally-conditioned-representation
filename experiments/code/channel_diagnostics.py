@@ -131,10 +131,10 @@ def run_diagnostics(train_seeds: list[int], test_seeds: list[int],
         "episode_accounting": episode_records,
         "interpretation_warning": (
             "The P channel now exposes nonlinear local sensor responses on a "
-            "staggered 4x4 grid, not the evaluator's 6x6 target. The P baseline "
+            "regular 4x4 grid, not the evaluator's 6x6 target. The P baseline "
             "uses a declared lossy nearest-sensor reconstruction. S and P remain "
             "different information regimes; this diagnostic does not establish "
-            "information equivalence or compare learned representations."
+            "do not establish information equivalence or compare learned representations."
         ),
     }
 
