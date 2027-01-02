@@ -57,7 +57,7 @@ These factors may interact. The empirical task is to estimate their contribution
 ## Experimental tracks
 
 - **CCRH-001:** controlled study of information-preserving representational organization. Its initial A/B pilot is invalidated by an initialization-order confound; software integration has passed tests, but resource-matched comparative and confirmatory evaluation remain outstanding. See `experiments/CCRH-001-protocol.md`.
-- **CCRH-002:** design-stage study of agents learning from a shared dynamic environment through different observation channels. The protocol and a candidate mathematical environment/channel specification are documented in `experiments/CCRH-002-protocol.md` and `experiments/CCRH-002-environment-model.md`. The simulator is not yet implemented; there are no empirical results. It is not a simulation of actual extraterrestrial intelligence.
+- **CCRH-002:** design-stage study of agents learning from a shared dynamic environment through different observation channels. The protocol and a candidate mathematical environment/channel specification are documented in `experiments/CCRH-002-protocol.md` and `experiments/CCRH-002-environment-model.md`. A first deterministic simulator and two observation-channel prototypes are implemented under `experiments/code/`; automated CI has passed. Channel information asymmetry and the direct current-field-to-target route remain explicit limitations requiring baseline diagnostics. There are no empirical learner-comparison results. It is not a simulation of actual extraterrestrial intelligence.
 
 ## Contributions and authorship
 
