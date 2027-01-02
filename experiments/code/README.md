@@ -69,3 +69,22 @@ The codec and graph adapter are validated as data transformations only. They are
 `reified_learner.py` connects the event-centric adapter to the TransE baseline. It uses role-specific negative-tail candidate sets: source/target roles are corrupted only with entity nodes, while the relation role is corrupted only with relation-value nodes. The learner now accepts explicit graph schemas through `train_from_graph()`; observed node and relation IDs are sorted before initialization so dictionary insertion order cannot silently carry latent identity into vector assignment.
 
 This is an integration smoke test, not a fair comparison with triple-centric training. The reified schema has more nodes and three times as many role edges per latent fact. Equal epochs therefore do not imply equal compute, examples, parameter count, or information exposure. A resource-matched split protocol and common held-out probe evaluation are still required. Use independent initialization/training seeds across independent runs.
+
+## CCRH-002 Stage 0 environment prototype
+
+The following modules implement the first deterministic environment and observation-channel prototype:
+
+- `latent_environment.py` — periodic 2D interacting-component dynamics with seeded initial conditions and a symmetric weighted interaction graph.
+- `common_targets.py` — evaluator-generated spatial density and velocity-moment targets.
+- `observation_channels.py` — S-channel quantized entity/event records and P-channel continuous spatial-field observations.
+- `test_ccrh002_environment.py` — determinism, state validity, graph symmetry, channel consistency, and episode-local identifier tests.
+
+Run the full suite from this directory:
+
+```bash
+python -m unittest -v
+```
+
+Important limitation: the current P-channel exposes the same three spatial fields used to define the common prediction target at the current time. This is a transparent baseline sensor design, but it creates a direct autoregressive input route for the P-agent. The S-agent can derive an approximation from quantized component records. Therefore, task difficulty and information asymmetry must be benchmarked before representation comparisons. This design is not evidence of equal information content, and it may need revision after baseline diagnostics.
+
+The prototype is not yet an agent-learning experiment. It does not establish representational divergence or convergence, and it is not a model of an extraterrestrial intelligence.
