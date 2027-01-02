@@ -16,7 +16,7 @@ class MarkdownTranslationTests(unittest.TestCase):
         self.assertIn("https://example.org/docs.", result)
     def test_table(self):
         result = translate_markdown("| Name | Description |\n|---|---|\n", marker)
-        self.assertIn("| T[ Name ] | T[ Description ] |", result)
+        self.assertIn("| T[Name] | T[Description] |", result)
         self.assertIn("|---|---|", result)
     def test_link_destination(self):
         result = translate_markdown("Read [the protocol](https://example.org/protocol).", marker)
