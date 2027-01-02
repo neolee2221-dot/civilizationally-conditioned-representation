@@ -8,10 +8,11 @@ from typing import Callable
 MODEL_RU = "Helsinki-NLP/opus-mt-en-ru"
 MODEL_UZ = "booba-uz/english-uzbek-translation_v3"
 PLACEHOLDER = "CCRHPLACEHOLDER{}TOKEN"
-FENCE_RE = re.compile(r"^\s*(\x60\x60\x60|~~~)")
+FENCE_RE = re.compile(r"^\s*(\x60{3,}|~{3,})")
 TABLE_SEPARATOR_RE = re.compile(r"^\s*\|?[\s:|+-]+\|?\s*$")
 URL_RE = re.compile(r"https?://[^\s)>]+")
 INLINE_CODE_RE = re.compile(r"(\x60+.*?\x60+)")
+MATH_RE = re.compile(r"(\$\$.*?\$\$|\$[^$]+\$|\\\(.*?\\\)|\\\[.*?\\\])")
 HTML_TAG_RE = re.compile(r"</?[A-Za-z][^>]*>")
 LINK_DEST_RE = re.compile(r"(?<=\]\()([^)]+)(?=\))")
 REFERENCE_DEF_RE = re.compile(r"^\s*\[[^\]]+\]:\s*\S+")
