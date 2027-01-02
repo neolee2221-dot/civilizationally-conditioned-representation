@@ -203,4 +203,9 @@ CCRH-002 asks a different question: how different observation channels and evide
 
 ## 14. Current status
 
+The first deterministic simulator and observation-channel prototype are implemented. An exploratory channel diagnostic was run on five training episodes and three held-out episodes. The persistence baseline found low forecast errors for both channels, with P descriptively lower than S, especially at the one-step horizon. This is not evidence of information equivalence: P directly exposes the current common target field, while S reconstructs an approximation from quantized records. The task is also highly predictable by persistence. See `experiments/CCRH-002-channel-diagnostics-2027-01-02.md` and the archived CI artifact.
+
+No experimental learner has yet been trained, and there are no representation-comparison results.
+
+
 No CCRH-002 simulator, agents, datasets, or empirical results have yet been implemented. This document is a design specification only. The next deliverable is a fully specified Stage 0 environment and observation-channel model, followed by tests for determinism, information preservation/sufficiency, and leakage resistance.
