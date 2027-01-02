@@ -88,3 +88,20 @@ python -m unittest -v
 Important limitation: the current P-channel exposes the same three spatial fields used to define the common prediction target at the current time. This is a transparent baseline sensor design, but it creates a direct autoregressive input route for the P-agent. The S-agent can derive an approximation from quantized component records. Therefore, task difficulty and information asymmetry must be benchmarked before representation comparisons. This design is not evidence of equal information content, and it may need revision after baseline diagnostics.
 
 The prototype is not yet an agent-learning experiment. It does not establish representational divergence or convergence, and it is not a model of an extraterrestrial intelligence.
+
+## CCRH-002 channel diagnostics
+
+`channel_diagnostics.py` evaluates simple persistence baselines on complete held-out episodes. It compares:
+- S: reconstruct the current common spatial field from quantized entity records;
+- P: use the current continuous spatial field directly;
+- a training-episode mean predictor as a reference baseline.
+
+Training and test episode seeds must be disjoint. The script reports MSE, MAE, target variance, normalized MSE, skill relative to the training-mean baseline, serialized JSON bytes, and scalar-value counts for each channel and forecast horizon.
+
+Run:
+
+```bash
+python channel_diagnostics.py --train-seeds 1000,1001,1002,1003,1004 --test-seeds 2000,2001,2002 --steps 120 --warmup 20 --output-dir ccrh002-diagnostics
+```
+
+The outputs are diagnostic only. In particular, P directly exposes the current common target field, whereas S reconstructs an approximation from quantized records. The results must not be described as an information-equivalent channel comparison or as evidence about learned-agent representations. CI archives the JSON and CSV outputs as a workflow artifact.
