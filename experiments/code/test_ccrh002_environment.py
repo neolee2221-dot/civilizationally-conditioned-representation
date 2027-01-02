@@ -81,6 +81,14 @@ class CCRH002EnvironmentTests(unittest.TestCase):
         self.assertNotEqual([x["id"] for x in a[0]["entities"]],
                             [x["id"] for x in b[0]["entities"]])
 
+    def test_structured_record_order_does_not_encode_identity(self):
+        env = generate_environment(12, n_entities=8, steps=3)
+        frames = generate_structured_channel(env, 123)
+        first_order = [row["id"] for row in frames[0]["entities"]]
+        second_order = [row["id"] for row in frames[1]["entities"]]
+        self.assertNotEqual(first_order, second_order)
+        self.assertEqual(set(first_order), set(second_order))
+
     def test_structured_records_have_quantized_values_and_valid_edges(self):
         env = generate_environment(10, n_entities=5, steps=2)
         for frame in generate_structured_channel(env, 22):
