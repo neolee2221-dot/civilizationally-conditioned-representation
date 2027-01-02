@@ -68,8 +68,8 @@ def _sensor_centres() -> list[tuple[float, float]]:
     points = []
     for gy in range(SENSOR_GRID_SIZE):
         for gx in range(SENSOR_GRID_SIZE):
-            x = (gx + 0.5 + (0.5 if gy % 2 else 0.0)) / SENSOR_GRID_SIZE
-            points.append((x % 1.0, (gy + 0.5) / SENSOR_GRID_SIZE))
+            x = (gx + 0.5) / SENSOR_GRID_SIZE
+            points.append((x, (gy + 0.5) / SENSOR_GRID_SIZE))
     return points
 
 
