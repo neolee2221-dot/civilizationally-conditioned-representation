@@ -9,8 +9,8 @@ from common_targets import common_target_at
 
 VELOCITY_CLIP = 2.0
 WEAK_WEIGHT_THRESHOLD = 0.15
-SENSOR_GRID_SIZE = 4
-SENSOR_RHO = 0.16
+SENSOR_GRID_SIZE = 6
+SENSOR_RHO = 0.12
 SENSOR_ANGLE = 0.37
 DENSITY_SCALE = 2.0
 FLOW_SCALE = 0.5
@@ -64,7 +64,7 @@ def generate_structured_channel(environment: dict[str, Any],
 
 
 def _sensor_centres() -> list[tuple[float, float]]:
-    """Public staggered 4x4 sensor geometry, distinct from evaluator target grid."""
+    """Public 6x6 sensor geometry; values are transformed before exposure."""
     points = []
     for gy in range(SENSOR_GRID_SIZE):
         for gx in range(SENSOR_GRID_SIZE):
@@ -74,7 +74,7 @@ def _sensor_centres() -> list[tuple[float, float]]:
 
 
 def generate_perceptual_channel(environment: dict[str, Any]) -> list[dict[str, Any]]:
-    """Emit nonlinear, rotated local sensor responses; never the evaluator target."""
+    """Emit nonlinear, rotated sensor responses rather than evaluator-target coordinates."""
     result = []
     centres = _sensor_centres()
     c, s = math.cos(SENSOR_ANGLE), math.sin(SENSOR_ANGLE)
