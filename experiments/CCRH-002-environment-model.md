@@ -151,19 +151,19 @@ The structured schema is an explicit experimental representation. It is not desc
 
 ## 5. Observation channel P — continuous field sensors
 
-At each observation time, the implemented P-channel samples a 4×4 regular grid of sensor locations, using a Gaussian kernel with (rho=0.16), distinct from the evaluator's 6×6 target grid and (rho=0.12).
+At each observation time, the implemented P-channel samples a 6×6 regular grid of sensor locations, using the same Gaussian support scale (rho=0.12) as the evaluator's target grid.
 
-For each of the 16 sensor locations, it computes local density and two local velocity-moment values. The two velocity components are rotated by a fixed angle (0.37 radians); density and flow values are passed through fixed tanh response functions with declared scales. The channel therefore emits 48 nonlinear sensor responses per time step.
+For each of the 16 sensor locations, it computes local density and two local velocity-moment values. The two velocity components are rotated by a fixed angle (0.37 radians); density and flow values are passed through fixed tanh response functions with declared scales. The channel therefore emits 108 nonlinear sensor responses per time step.
 
 The learner receives the ordered sensor array, but no component IDs, edge list, interaction labels, or explicit segmentation into entities. Sensor geometry and response equations are public. Hidden component states and the interaction matrix are not provided.
 
-This is a deliberately simple continuous sensor interface, not a claim about non-human perception. The evaluator's 6×6 target is not exposed directly. The current diagnostic decoder inverts the response nonlinearity and uses nearest-sensor reconstruction to estimate the evaluator target; this is a transparent lossy baseline, not a learned decoder.
+This is a deliberately simple continuous sensor interface, not a claim about non-human perception. The evaluator's target coordinates are not exposed verbatim: density responses are passed through a tanh nonlinearity, and the two flow components are rotated and nonlinearly transformed. The declared inverse decoder is an exact calibration control at the baseline 6×6 geometry, not a learned decoder. This establishes that the channel can preserve the target information under a known invertible transform; it does not establish general information equivalence between S and P.
 
 Later robustness variants may introduce additional sensor mixing, temporal lag, partial sensor dropout, and calibrated noise. These must be separate, parameterized conditions.
 
 ## 6. Important information asymmetry
 
-The S-channel exposes component indexing and coarse interaction topology. The P-channel exposes nonlinear local field measurements on a lower-resolution grid and does not expose identity or topology directly. These channels are not information-equivalent by definition. The initial P prototype also exposed the evaluator target directly; that version is retained only as a superseded diagnostic and has been replaced by the nonlinear sensor implementation described in Section 5.
+The S-channel exposes component indexing and coarse interaction topology. The P-channel exposes nonlinear, rotated local field measurements and does not expose identity or topology directly. These channels are not information-equivalent by definition. The initial P prototype also exposed the evaluator target directly; that version is retained only as a superseded diagnostic and has been replaced by the nonlinear sensor implementation described in Section 5.
 
 The Stage 0/Stage 1 implementation must quantify this asymmetry rather than conceal it. Required diagnostics include:
 - channel dimensionality and precision;
@@ -234,7 +234,7 @@ If both agents learn similar representations or achieve similar predictions, tha
 
 ## 11. Current status and next implementation step
 
-The deterministic latent dynamics, common evaluator target generator, S-channel, and revised nonlinear P-channel are implemented in `experiments/code/`. The revised P-channel uses a 4×4 sensor grid, nonlinear response functions, and a rotated flow basis; it does not emit the evaluator's 6×6 target directly. A nearest-sensor reconstruction baseline is implemented for diagnostic comparison.
+The deterministic latent dynamics, common evaluator target generator, S-channel, and revised nonlinear P-channel are implemented in `experiments/code/`. The revised P-channel uses a 6×6 sensor grid, nonlinear response functions, and a rotated flow basis; it does not emit evaluator-target coordinates verbatim. An inverse-transform calibration baseline is implemented to check that the channel preserves sufficient information at baseline settings.
 
 The revised test suite and channel diagnostic are being validated in CI. This does not yet establish channel sufficiency or information equivalence. The remaining Stage 0 work is to inspect the revised held-out diagnostic, conduct channel-sufficiency and leakage checks, freeze the task/performance matching criteria, and document the statistical plan.
 
