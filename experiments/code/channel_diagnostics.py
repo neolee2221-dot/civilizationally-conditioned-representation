@@ -157,12 +157,14 @@ def main() -> int:
     parser.add_argument("--test-seeds", default="2000,2001,2002")
     parser.add_argument("--steps", type=int, default=120)
     parser.add_argument("--warmup", type=int, default=20)
+    parser.add_argument("--horizons", default="1,5,10")
     parser.add_argument("--output-dir", default="ccrh002-diagnostics")
     args = parser.parse_args()
     result = run_diagnostics(
         [int(x) for x in args.train_seeds.split(",")],
         [int(x) for x in args.test_seeds.split(",")],
         steps=args.steps, warmup=args.warmup,
+        horizons=tuple(int(x) for x in args.horizons.split(",")),
     )
     write_outputs(result, Path(args.output_dir))
     print(json.dumps({
