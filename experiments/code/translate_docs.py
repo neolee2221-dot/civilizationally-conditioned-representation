@@ -11,7 +11,7 @@ PLACEHOLDER = "CCRHPLACEHOLDER{}TOKEN"
 FENCE_RE = re.compile(r"^\s*(\x60\x60\x60|~~~)")
 TABLE_SEPARATOR_RE = re.compile(r"^\s*\|?[\s:|+-]+\|?\s*$")
 URL_RE = re.compile(r"https?://[^\s)>]+")
-INLINE_CODE_RE = re.compile(r"(\x60+[^ \x60]*?\x60+)")
+INLINE_CODE_RE = re.compile(r"(\x60+.*?\x60+)")
 HTML_TAG_RE = re.compile(r"</?[A-Za-z][^>]*>")
 LINK_DEST_RE = re.compile(r"(?<=\]\()([^)]+)(?=\))")
 REFERENCE_DEF_RE = re.compile(r"^\s*\[[^\]]+\]:\s*\S+")
