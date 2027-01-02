@@ -151,22 +151,19 @@ The structured schema is an explicit experimental representation. It is not desc
 
 ## 5. Observation channel P — continuous field sensors
 
-At each observation time, the P-channel emits continuous measurements at the same (K=36) fixed grid locations.
+At each observation time, the implemented P-channel samples a 4×4 regular grid of sensor locations, using a Gaussian kernel with (rho=0.16), distinct from the evaluator's 6×6 target grid and (rho=0.12).
 
-For each grid point (q_k), emit three values:
-- (D_k(t)), as defined above;
-- (U^x_k(t));
-- (U^y_k(t)).
+For each of the 16 sensor locations, it computes local density and two local velocity-moment values. The two velocity components are rotated by a fixed angle (0.37 radians); density and flow values are passed through fixed tanh response functions with declared scales. The channel therefore emits 48 nonlinear sensor responses per time step.
 
-The learner receives the ordered sensor array, but no component IDs, edge list, interaction labels, or explicit segmentation into entities. The fixed sensor-grid geometry and channel equations are part of the public experimental specification. The hidden instantaneous component states and interaction matrix are not provided.
+The learner receives the ordered sensor array, but no component IDs, edge list, interaction labels, or explicit segmentation into entities. Sensor geometry and response equations are public. Hidden component states and the interaction matrix are not provided.
 
-The baseline P-channel is a smooth spatial field measurement, not an arbitrary opaque random projection. Its purpose is to provide continuous, spatially distributed evidence that differs structurally from entity-indexed records while remaining connected to the same latent state.
+This is a deliberately simple continuous sensor interface, not a claim about non-human perception. The evaluator's 6×6 target is not exposed directly. The current diagnostic decoder inverts the response nonlinearity and uses nearest-sensor reconstruction to estimate the evaluator target; this is a transparent lossy baseline, not a learned decoder.
 
-Later robustness variants may introduce sensor mixing, temporal lag, partial sensor dropout, and calibrated noise. These must be separate, parameterized conditions.
+Later robustness variants may introduce additional sensor mixing, temporal lag, partial sensor dropout, and calibrated noise. These must be separate, parameterized conditions.
 
 ## 6. Important information asymmetry
 
-The S-channel exposes component indexing and coarse interaction topology. The P-channel exposes aggregate field measurements and does not expose identity or topology directly. These channels are therefore not information-equivalent by definition.
+The S-channel exposes component indexing and coarse interaction topology. The P-channel exposes nonlinear local field measurements on a lower-resolution grid and does not expose identity or topology directly. These channels are not information-equivalent by definition. The initial P prototype also exposed the evaluator target directly; that version is retained only as a superseded diagnostic and has been replaced by the nonlinear sensor implementation described in Section 5.
 
 The Stage 0/Stage 1 implementation must quantify this asymmetry rather than conceal it. Required diagnostics include:
 - channel dimensionality and precision;
@@ -237,13 +234,8 @@ If both agents learn similar representations or achieve similar predictions, tha
 
 ## 11. Current status and next implementation step
 
-This document specifies a candidate baseline mathematical environment and observation model. It is not yet implemented or empirically validated.
+The deterministic latent dynamics, common evaluator target generator, S-channel, and revised nonlinear P-channel are implemented in `experiments/code/`. The revised P-channel uses a 4×4 sensor grid, nonlinear response functions, and a rotated flow basis; it does not emit the evaluator's 6×6 target directly. A nearest-sensor reconstruction baseline is implemented for diagnostic comparison.
 
-Next implementation sequence:
-1. implement deterministic latent dynamics and seed handling;
-2. implement the common target generator;
-3. implement S and P observation generators;
-4. add unit tests for determinism, state validity, channel equations, split integrity, and identity leakage;
-5. run channel-only baseline diagnostics before implementing the experimental learner comparison.
+The revised test suite and channel diagnostic are being validated in CI. This does not yet establish channel sufficiency or information equivalence. The remaining Stage 0 work is to inspect the revised held-out diagnostic, conduct channel-sufficiency and leakage checks, freeze the task/performance matching criteria, and document the statistical plan.
 
-No confirmatory experiment should begin until these checks pass and the remaining open decisions are documented.
+No experimental learner or representation comparison has been implemented. No confirmatory experiment should begin until these checks pass and the remaining open decisions are documented.
