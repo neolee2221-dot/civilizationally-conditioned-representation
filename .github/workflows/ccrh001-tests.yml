@@ -25,7 +25,7 @@ jobs:
         run: python -m unittest -v
       - name: Run CCRH-002 channel diagnostics
         working-directory: experiments/code
-        run: python channel_diagnostics.py --train-seeds 1000,1001,1002,1003,1004 --test-seeds 2000,2001,2002 --steps 120 --warmup 20 --output-dir ccrh002-diagnostics
+        run: python channel_diagnostics.py --train-seeds 1000,1001,1002,1003,1004 --test-seeds 2000,2001,2002 --steps 120 --warmup 20 --horizons 1,5,10,20,40,80 --output-dir ccrh002-diagnostics
       - name: Summarize CCRH-002 diagnostic results
         working-directory: experiments/code
         run: |
