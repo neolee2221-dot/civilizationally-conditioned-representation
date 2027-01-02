@@ -22,7 +22,7 @@ def _quantize_unit(value: float) -> int:
 
 def _quantize_velocity(value: float, clip: float = VELOCITY_CLIP) -> int:
     clipped = max(-clip, min(clip, value))
-    return max(0, min(255, int(round((clipped + clip) * 255.0 / (2.0 * clip))))
+    return max(0, min(255, int(round((clipped + clip) * 255.0 / (2.0 * clip)))))
 
 
 def _interaction_class(weight: float) -> str:
