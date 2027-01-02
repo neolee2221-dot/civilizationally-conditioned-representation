@@ -145,7 +145,7 @@ Position coordinates are quantized to 8-bit integers per axis after mapping ([0,
 
 Interaction class is determined by a preregistered threshold rule on (W_{ij}): attractive, repulsive, or weak/neutral. The exact thresholds must be fixed in code before the pilot. The S-channel does **not** receive the exact real-valued (W_{ij}) or masses in the baseline.
 
-Identifiers are randomly permuted independently per episode and carry no cross-episode semantic meaning. The learner may use within-episode identity continuity because the channel explicitly exposes it. The identifier permutation must not determine model initialization.
+Identifiers are randomly permuted independently per episode and carry no cross-episode semantic meaning. Entity records are also shuffled independently at each time step, so array position is not a stable identity cue; only the episode-local ID preserves within-episode continuity. The identifier permutation must not determine model initialization.
 
 The structured schema is an explicit experimental representation. It is not described as a universal human ontology.
 
@@ -153,7 +153,7 @@ The structured schema is an explicit experimental representation. It is not desc
 
 At each observation time, the implemented P-channel samples a 6×6 regular grid of sensor locations, using the same Gaussian support scale (rho=0.12) as the evaluator's target grid.
 
-For each of the 16 sensor locations, it computes local density and two local velocity-moment values. The two velocity components are rotated by a fixed angle (0.37 radians); density and flow values are passed through fixed tanh response functions with declared scales. The channel therefore emits 108 nonlinear sensor responses per time step.
+For each of the 36 sensor locations, it computes local density and two local velocity-moment values. The two velocity components are rotated by a fixed angle (0.37 radians); density and flow values are passed through fixed tanh response functions with declared scales. The channel therefore emits 108 nonlinear sensor responses per time step.
 
 The learner receives the ordered sensor array, but no component IDs, edge list, interaction labels, or explicit segmentation into entities. Sensor geometry and response equations are public. Hidden component states and the interaction matrix are not provided.
 
