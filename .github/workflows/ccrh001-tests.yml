@@ -26,6 +26,22 @@ jobs:
       - name: Run CCRH-002 channel diagnostics
         working-directory: experiments/code
         run: python channel_diagnostics.py --train-seeds 1000,1001,1002,1003,1004 --test-seeds 2000,2001,2002 --steps 120 --warmup 20 --output-dir ccrh002-diagnostics
+      - name: Summarize CCRH-002 diagnostic results
+        working-directory: experiments/code
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("ccrh002-diagnostics/ccrh002_diagnostics.json").read_text())
+          print("CCRH-002 exploratory held-out reconstruction diagnostic")
+          for horizon in data["horizons"]:
+              for channel in ("S", "P"):
+                  rows = [r for r in data["rows"] if r["horizon_steps"] == horizon and r["channel"] == channel]
+                  mean_mse = sum(r["mse"] for r in rows) / len(rows)
+                  mean_nmse = sum(r["normalized_mse"] for r in rows) / len(rows)
+                  print(f"h={horizon} channel={channel} episodes={len(rows)} mean_MSE={mean_mse:.9g} mean_normalized_MSE={mean_nmse:.9g}")
+          print("WARNING:", data["interpretation_warning"])
+          PY
       - name: Upload CCRH-002 diagnostic outputs
         uses: actions/upload-artifact@v7
         with:
