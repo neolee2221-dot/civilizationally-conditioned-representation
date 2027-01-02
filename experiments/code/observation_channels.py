@@ -58,6 +58,10 @@ def generate_structured_channel(environment: dict[str, Any],
                              _quantize_velocity(velocities[i][1])]}
             for i in range(n)
         ]
+        # Record order is not a stable identity channel. Only the episode-local
+        # IDs preserve within-episode continuity, as declared by the protocol.
+        frame_rng = random.Random(id_seed + 10_000 + t)
+        frame_rng.shuffle(entities)
         observations.append({"time_index": t, "entities": entities,
                              "interactions": edge_records})
     return observations
