@@ -133,8 +133,8 @@ def run_diagnostics(train_seeds: list[int], test_seeds: list[int],
             "The P channel exposes nonlinear and rotated sensor responses on "
             "the evaluator's 6x6 spatial support; it does not expose target "
             "coordinates verbatim. At baseline settings the declared inverse "
-            "decoder is an exact calibration control. This does not establish "
-            "general information equivalence between S and P or compare "
+            "decoder is an exact calibration control. These results do not establish "
+            "information equivalence in general between S and P or compare "
             "learned representations."
         ),
     }
