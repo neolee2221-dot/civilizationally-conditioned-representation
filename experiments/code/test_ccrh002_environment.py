@@ -57,7 +57,7 @@ class CCRH002EnvironmentTests(unittest.TestCase):
         for obs, target in zip(p, y):
             raw = (obs["density_response"] + obs["flow_a_response"]
                    + obs["flow_b_response"])
-            self.assertEqual(len(raw), 48)
+            self.assertEqual(len(raw), 108)
             self.assertNotEqual(raw, target)
 
     def test_perceptual_reconstruction_is_finite_and_target_shaped(self):
@@ -67,6 +67,8 @@ class CCRH002EnvironmentTests(unittest.TestCase):
             reconstructed = reconstruct_perceptual_target(frame)
             self.assertEqual(len(reconstructed), 108)
             self.assertTrue(all(math.isfinite(v) for v in reconstructed))
+            actual = generate_common_targets(env)[frame['time_index']]
+            self.assertLess(max(abs(a - b) for a, b in zip(reconstructed, actual)), 1e-5)
 
     def test_structured_channel_is_deterministic_for_id_seed(self):
         env = generate_environment(8, n_entities=5, steps=2)
