@@ -8,6 +8,8 @@
 **Version:** 0.1.0  
 **Date:** 2026-12-29
 
+[English](README.md) · [Русский](translations/ru/README.md) · [O‘zbekcha](translations/uz/README.md)
+
 ## Overview
 
 This repository develops a research hypothesis: representational similarities among contemporary AI systems may be influenced not only by shared regularities in the external world, but also by shared civilizational and epistemic origins.
@@ -31,6 +33,7 @@ The term *civilizational* refers here to historically accumulated and socially t
 - `paper/` — English and Russian working manuscripts.
 - `theory/` — hypothesis, conceptual model, and predictions.
 - `experiments/` — proposed methodology and research protocols, including CCRH-001 (representational organization) and CCRH-002 (alternative observation and epistemic conditions).
+- `translations/` — automatically generated Russian and Uzbek (Latin) documentation mirrors.
 - `references.bib` — selected bibliography.
 - `social/` — public communication drafts, to be prepared after manuscript review.
 
