@@ -130,11 +130,12 @@ def run_diagnostics(train_seeds: list[int], test_seeds: list[int],
         "n_entities": n_entities, "rows": rows,
         "episode_accounting": episode_records,
         "interpretation_warning": (
-            "The P channel now exposes nonlinear local sensor responses on a "
-            "regular 4x4 grid, not the evaluator's 6x6 target. The P baseline "
-            "uses a declared lossy nearest-sensor reconstruction. S and P remain "
-            "different information regimes; this diagnostic does not establish "
-            "do not establish information equivalence or compare learned representations."
+            "The P channel exposes nonlinear and rotated sensor responses on "
+            "the evaluator's 6x6 spatial support; it does not expose target "
+            "coordinates verbatim. At baseline settings the declared inverse "
+            "decoder is an exact calibration control. This does not establish "
+            "general information equivalence between S and P or compare "
+            "learned representations."
         ),
     }
 
